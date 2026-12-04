@@ -239,7 +239,7 @@ async def export_data(
     current_user_id: DataReader,
     entity: str = Path(..., max_length=50),
     tenant_id: CurrentTenantId = None,
-    format: str = Query("csv", enum=["csv", "excel", "json"]),
+    format: str = Query("csv", json_schema_extra={"enum": ["csv", "excel", "json"]}),
     columns: str | None = Query(
         None, description="Comma-separated column names", max_length=500
     ),
@@ -337,7 +337,7 @@ async def download_template(
     session: DbSession,
     tenant_id: CurrentTenantId = None,
     entity: str = Path(..., max_length=50),
-    format: str = Query("csv", enum=["csv", "excel"]),
+    format: str = Query("csv", json_schema_extra={"enum": ["csv", "excel"]}),
 ) -> StreamingResponse:
     """
     Download an empty template for importing data.
@@ -393,7 +393,9 @@ async def import_data(
     entity: str = Path(..., max_length=50),
     tenant_id: CurrentTenantId = None,
     file: UploadFile = File(...),
-    mode: str = Query("insert", enum=["insert", "upsert", "update_only"]),
+    mode: str = Query(
+        "insert", json_schema_extra={"enum": ["insert", "upsert", "update_only"]}
+    ),
     dry_run: bool = Query(False, description="Validate without importing"),
     skip_errors: bool = Query(True, description="Continue on errors"),
 ) -> ImportResultResponse:
